@@ -10,6 +10,13 @@ import mongoose from "mongoose";
 // CONSTANTS
 import { connections, DB_MAP } from "@/shared/constants/db.constant";
 
+// SCHEMAS
+import { roleSchema } from "@/services/auth/modules/roles/model.role";
+import { userSchema } from "@/services/auth/modules/users/model.users";
+import { tokenSchema } from "@/services/auth/modules/tokens/model.tokens";
+import { queueSchema } from "@/services/queue/modules/queues/model.queues";
+import { jobSchema } from "@/services/queue/modules/jobs/model.jobs";
+
 // UTILS
 import { Logger } from "@/shared/utils/logger.util";
 
@@ -31,6 +38,13 @@ const connect = async () => {
       }
     })
   );
+
+  // Register models after all connections are ready
+  connections["auth"].model("Role", roleSchema);
+  connections["auth"].model("User", userSchema);
+  connections["auth"].model("Token", tokenSchema);
+  connections["queue"].model("Queue", queueSchema);
+  connections["queue"].model("Job", jobSchema);
 };
 
 const disconnect = async () => {
@@ -50,9 +64,5 @@ const disconnect = async () => {
 - EXPORT
 ----------------------------------*/
 
-const dbConfig = {
-  connect,
-  disconnect,
-};
-
+const dbConfig = { connect, disconnect };
 export default dbConfig;

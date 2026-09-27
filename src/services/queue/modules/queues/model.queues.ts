@@ -17,10 +17,10 @@ import { IQueueData } from "./types.queues";
 - SCHEMA
 ----------------------------------*/
 
-const QueueSchema = new Schema<IQueueData>(
+export const queueSchema = new Schema<IQueueData>(
   {
     name: { type: String, required: true, unique: true },
-    jobs: [{ type: Schema.Types.ObjectId, ref: "Job", required: true }],
+    jobs: [{ type: Schema.Types.ObjectId, ref: "Job" }],
     data: { type: Object, default: {} },
     status: {
       type: String,
@@ -35,4 +35,5 @@ const QueueSchema = new Schema<IQueueData>(
 - MODEL
 ----------------------------------*/
 
-export const QueueModel = connections["queue"].model<IQueueData>("Queue", QueueSchema);
+const getQueueModel = () => connections["queue"].model<IQueueData>("Queue", queueSchema);
+export { getQueueModel };

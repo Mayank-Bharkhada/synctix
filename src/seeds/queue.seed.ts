@@ -7,16 +7,15 @@
 // MONGOOSE
 import { Types } from "mongoose";
 
-// MODELS
-import { JobModel } from "@/services/queue/modules/jobs/model.jobs";
-import { QueueModel } from "@/services/queue/modules/queues/model.queues";
+// CONNECTIONS
+import { connections } from "@/shared/constants/db.constant";
 
 // UTILS
 import { Logger } from "@/shared/utils/logger.util";
 
 // TYPES
-import { IQueue } from "@/services/queue/modules/queues/types.queues";
-import { IJob } from "@/services/queue/modules/jobs/types.jobs";
+import { IQueueData } from "@/services/queue/modules/queues/types.queues";
+import { IJobData } from "@/services/queue/modules/jobs/types.jobs";
 
 /*----------------------------------
 - SEED
@@ -24,34 +23,24 @@ import { IJob } from "@/services/queue/modules/jobs/types.jobs";
 
 const seedQueue = async () => {
   try {
-    // Ensure log queue exists
-    let logQueue = await QueueModel.findOne({ name: "log" }).lean<IQueue>();
+    const QueueModel = connections["queue"].model<IQueueData>("Queue");
+    const JobModel = connections["queue"].model<IJobData>("Job");
+
+    let logQueue = await QueueModel.findOne({ name: "log" }).lean();
     if (!logQueue) {
-      logQueue = (await QueueModel.create({
-        name: "log",
-        jobs: [],
-        data: {},
-        status: "active",
-      })).toObject() as IQueue;
+      logQueue = await QueueModel.create({ name: "log", jobs: [], data: {}, status: "active" });
       Logger.info("Created default log queue");
     }
 
-    // Ensure log job exists
-    let logJob = await JobModel.findOne({ name: "log" }).lean<IJob>();
+    let logJob = await JobModel.where("name").equals("log").findOne().lean();
     if (!logJob) {
-      logJob = (await JobModel.create({
+      logJob = await JobModel.create({
         name: "log",
         queue: logQueue._id,
-        options: {
-          repeat: {
-            pattern: "*/1 * * * *",
-            tz: "UTC",
-          },
-        },
+        options: { repeat: { pattern: "*/1 * * * *", tz: "UTC" } },
         status: "active",
-      })).toObject() as IJob;
+      });
 
-      // Push new job ref onto the queue and persist
       await QueueModel.findByIdAndUpdate(logQueue._id, {
         $push: { jobs: logJob._id as Types.ObjectId },
       });

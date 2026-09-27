@@ -4,11 +4,17 @@
 - IMPORTS
 ----------------------------------*/
 
-// MODEL
-import { JobModel } from "./model.jobs";
+// CONNECTIONS
+import { connections } from "@/shared/constants/db.constant";
 
 // TYPES
 import { IJobData } from "./types.jobs";
+
+/*----------------------------------
+- HELPERS
+----------------------------------*/
+
+const model = () => connections["queue"].model<IJobData>("Job");
 
 /*----------------------------------
 - SERVICE
@@ -16,25 +22,25 @@ import { IJobData } from "./types.jobs";
 
 export class JobService {
   static async create(payload: Partial<IJobData>): Promise<IJobData> {
-    const job = new JobModel(payload);
+    const job = new (model())(payload);
     await job.save();
     return job.toObject();
   }
 
   static async update(id: string, payload: Partial<IJobData>): Promise<IJobData | null> {
-    return JobModel.findByIdAndUpdate(id, payload, { new: true }).lean();
+    return model().findByIdAndUpdate(id, payload, { new: true }).lean();
   }
 
   static async delete(id: string): Promise<boolean> {
-    const result = await JobModel.findByIdAndDelete(id).lean();
+    const result = await model().findByIdAndDelete(id).lean();
     return !!result;
   }
 
   static async getActive(): Promise<IJobData[]> {
-    return JobModel.find({ status: "active" }).lean();
+    return model().find({ status: "active" }).lean();
   }
 
   static async getByName(name: string): Promise<IJobData | null> {
-    return JobModel.where("name").equals(name).findOne().lean();
+    return model().where("name").equals(name).findOne().lean();
   }
 }

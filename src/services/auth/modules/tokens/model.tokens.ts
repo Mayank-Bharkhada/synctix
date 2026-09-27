@@ -17,7 +17,7 @@ import { ITokenData } from "./types.tokens";
 - SCHEMA
 ----------------------------------*/
 
-const TokenSchema = new Schema<ITokenData>(
+export const tokenSchema = new Schema<ITokenData>(
   {
     name: { type: String, required: true },
     providerDBId: { type: Schema.Types.ObjectId, ref: "Provider", required: true },
@@ -30,4 +30,5 @@ const TokenSchema = new Schema<ITokenData>(
 - MODEL
 ----------------------------------*/
 
-export const TokenModel = connections["auth"].model<ITokenData>("Token", TokenSchema);
+const getTokenModel = () => connections["auth"].model<ITokenData>("Token", tokenSchema);
+export { getTokenModel };

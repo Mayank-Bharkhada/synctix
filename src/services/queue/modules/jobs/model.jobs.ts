@@ -17,7 +17,6 @@ import { IJobData } from "./types.jobs";
 - SCHEMA
 ----------------------------------*/
 
-// Embedded frequency config — no separate _id needed
 const FrequencySchema = new Schema(
   {
     name: { type: String, required: true },
@@ -34,11 +33,11 @@ const ConfigSchema = new Schema(
   { _id: false }
 );
 
-const JobSchema = new Schema<IJobData>(
+export const jobSchema = new Schema<IJobData>(
   {
     name: { type: String, unique: true, required: true },
     queue: { type: Schema.Types.ObjectId, ref: "Queue", required: true, index: true },
-    options: { type: Object, default: {} }, // BullMQ job options
+    options: { type: Object, default: {} },
     configs: { type: ConfigSchema, default: {} },
     status: {
       type: String,
@@ -53,4 +52,5 @@ const JobSchema = new Schema<IJobData>(
 - MODEL
 ----------------------------------*/
 
-export const JobModel = connections["queue"].model<IJobData>("Job", JobSchema);
+const getJobModel = () => connections["queue"].model<IJobData>("Job", jobSchema);
+export { getJobModel };

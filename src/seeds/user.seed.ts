@@ -7,12 +7,14 @@
 // CONFIG
 import envConfigs from "@/configs/env.config";
 
-// MODELS
-import RoleModel from "@/services/auth/modules/roles/model.role";
-import UserModel from "@/services/auth/modules/users/model.users";
+// CONNECTIONS
+import { connections } from "@/shared/constants/db.constant";
 
 // UTILS
 import { Logger } from "@/shared/utils/logger.util";
+
+// TYPES
+import { IRoleData, IUserData } from "@/services/auth/shared/types/types.auth";
 
 /*----------------------------------
 - SEED
@@ -20,12 +22,14 @@ import { Logger } from "@/shared/utils/logger.util";
 
 const seedUsers = async () => {
   try {
+    const RoleModel = connections["auth"].model<IRoleData>("Role");
+    const UserModel = connections["auth"].model<IUserData>("User");
+
     const email = envConfigs.default.admin.email;
-    const existing = await UserModel.findOne({ email });
+    const existing = await UserModel.findOne({ email }).lean();
 
     if (!existing) {
-      // Ensure admin role exists before creating the user
-      let adminRole = await RoleModel.findOne({ type: "admin" });
+      let adminRole = await RoleModel.where("type").equals("admin").findOne().lean();
       if (!adminRole) {
         adminRole = await RoleModel.create({
           type: "admin",

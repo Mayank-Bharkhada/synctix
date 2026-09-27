@@ -17,7 +17,7 @@ import { IRoleData } from "@/services/auth/shared/types/types.auth";
 - SCHEMA
 ----------------------------------*/
 
-const roleSchema = new mongoose.Schema<IRoleData>(
+export const roleSchema = new mongoose.Schema<IRoleData>(
   {
     type: {
       type: String,
@@ -34,6 +34,6 @@ const roleSchema = new mongoose.Schema<IRoleData>(
 - MODEL
 ----------------------------------*/
 
-const RoleModel = connections["auth"].model<IRoleData>("Role", roleSchema);
-
-export default RoleModel;
+// Lazy getter — connection is available after db.connect()
+const getRoleModel = () => connections["auth"].model<IRoleData>("Role", roleSchema);
+export default getRoleModel;

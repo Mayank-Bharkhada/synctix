@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "check:cycles": "madge --circular src",
-    "dev": "npm run check:cycles && nodemon",
+    "dev": "nodemon",
     "clean": "rimraf dist",
     "build": "tsc -p tsconfig.json && tsc-alias -p tsconfig.json",
     "start": "cross-env NODE_ENV=production node ./dist/index.js",

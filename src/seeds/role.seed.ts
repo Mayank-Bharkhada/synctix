@@ -4,14 +4,14 @@
 - IMPORTS
 ----------------------------------*/
 
-// MODEL
-import RoleModel from "@/services/auth/modules/roles/model.role";
+// CONNECTIONS
+import { connections } from "@/shared/constants/db.constant";
 
 // UTILS
 import { Logger } from "@/shared/utils/logger.util";
 
 // TYPES
-import { IRole } from "@/services/auth/shared/types/types.auth";
+import { IRoleData } from "@/services/auth/shared/types/types.auth";
 
 /*----------------------------------
 - SEED
@@ -19,17 +19,18 @@ import { IRole } from "@/services/auth/shared/types/types.auth";
 
 const seedRoles = async () => {
   try {
-    const roles: Pick<IRole, "type" | "description">[] = [
+    const RoleModel = connections["auth"].model<IRoleData>("Role");
+    const roles: Pick<IRoleData, "type" | "description">[] = [
       { type: "owner", description: "Owner role with full permissions." },
       { type: "admin", description: "Administrator role with full permissions." },
       { type: "user", description: "Standard user role with limited permissions." },
     ];
 
     for (const r of roles) {
-      const exists = await RoleModel.findOne({ type: r.type });
+      const exists = await RoleModel.where("type").equals(r.type).findOne().lean();
       if (!exists) {
         await RoleModel.create(r);
-        Logger.info("role created.", r);
+        Logger.info("Role created.", r);
       }
     }
   } catch (error) {

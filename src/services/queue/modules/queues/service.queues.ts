@@ -4,11 +4,17 @@
 - IMPORTS
 ----------------------------------*/
 
-// MODEL
-import { QueueModel } from "./model.queues";
+// CONNECTIONS
+import { connections } from "@/shared/constants/db.constant";
 
 // TYPES
 import { IQueueData } from "./types.queues";
+
+/*----------------------------------
+- HELPERS
+----------------------------------*/
+
+const model = () => connections["queue"].model<IQueueData>("Queue");
 
 /*----------------------------------
 - SERVICE
@@ -16,22 +22,21 @@ import { IQueueData } from "./types.queues";
 
 export class QueueService {
   async create(payload: Partial<IQueueData>): Promise<IQueueData> {
-    const queue = new QueueModel(payload);
+    const queue = new (model())(payload);
     await queue.save();
     return queue.toObject();
   }
 
   async update(id: string, payload: Partial<IQueueData>): Promise<IQueueData | null> {
-    return QueueModel.findByIdAndUpdate(id, payload, { new: true }).lean();
+    return model().findByIdAndUpdate(id, payload, { new: true }).lean();
   }
 
   async delete(id: string): Promise<boolean> {
-    const result = await QueueModel.findByIdAndDelete(id).lean();
+    const result = await model().findByIdAndDelete(id).lean();
     return !!result;
   }
 
-  // Returns active queues with their jobs populated
   async getActive(): Promise<IQueueData[]> {
-    return QueueModel.find({ status: "active" }).populate("jobs").lean();
+    return model().find({ status: "active" }).populate("jobs").lean();
   }
 }
