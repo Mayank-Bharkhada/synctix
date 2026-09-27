@@ -5,7 +5,10 @@
 ----------------------------------*/
 
 // MONGOOSE
-import { Schema, model } from "mongoose";
+import { Schema } from "mongoose";
+
+// CONNECTIONS
+import { connections } from "@/shared/constants/db.constant";
 
 // TYPES
 import { IJob } from "./types.jobs";
@@ -50,4 +53,4 @@ const JobSchema = new Schema<IJob>(
 - MODEL
 ----------------------------------*/
 
-export const JobModel = model<IJob>("Job", JobSchema);
+export const JobModel = connections["queue"].model<IJob>("Job", JobSchema);

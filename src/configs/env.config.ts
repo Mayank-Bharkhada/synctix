@@ -21,12 +21,15 @@ const envSchema = z.object({
   PORT: z.coerce.number().min(1),
   NODE_ENV: z.string().nonempty(),
   CORS_ORIGIN: z.string().nonempty(),
+  SERVICE_NAME: z.enum(["auth", "queue"]),
+  SERVER_TYPE: z.enum(["api", "crons", "webhooks"]),
 
   // Auth
   JWT_SECRET_KEY: z.string().nonempty(),
 
   // DB
-  MATCHING_DATABASE_URL: z.string().nonempty(),
+  AUTH_DATABASE_URL: z.string().nonempty(),
+  QUEUE_DATABASE_URL: z.string().nonempty(),
 
   // AWS
   AWS_REGION: z.string().nonempty(),
@@ -72,6 +75,8 @@ const envConfig = {
   app: {
     port: envVars.PORT,
     nodeEnv: envVars.NODE_ENV,
+    serviceName: envVars.SERVICE_NAME,
+    serverType: envVars.SERVER_TYPE,
     cors: {
       origin: envVars.CORS_ORIGIN,
     },
@@ -80,8 +85,11 @@ const envConfig = {
     jwtSecretKey: envVars.JWT_SECRET_KEY,
   },
   db: {
-    matching: {
-      url: envVars.MATCHING_DATABASE_URL,
+    auth: {
+      url: envVars.AUTH_DATABASE_URL,
+    },
+    queue: {
+      url: envVars.QUEUE_DATABASE_URL,
     },
   },
   aws: {

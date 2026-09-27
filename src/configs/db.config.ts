@@ -7,8 +7,8 @@
 // MONGOOSE
 import mongoose from "mongoose";
 
-// CONFIG
-import envConfigs from "@/configs/env.config";
+// CONSTANTS
+import { connections, DB_MAP } from "@/shared/constants/db.constant";
 
 // UTILS
 import { Logger } from "@/shared/utils/logger.util";
@@ -18,22 +18,32 @@ import { Logger } from "@/shared/utils/logger.util";
 ----------------------------------*/
 
 const connect = async () => {
-  try {
-    await mongoose.connect(envConfigs.db.matching.url);
-    Logger.info("MongoDB connected");
-  } catch (err) {
-    Logger.error("MongoDB connection error:", err);
-    process.exit(1);
-  }
+  await Promise.all(
+    Object.entries(DB_MAP).map(async ([name, url]) => {
+      try {
+        const conn = mongoose.createConnection(url);
+        await conn.asPromise();
+        connections[name] = conn;
+        Logger.info(`MongoDB [${name}] connected`);
+      } catch (err) {
+        Logger.error(`MongoDB [${name}] connection error:`, err);
+        process.exit(1);
+      }
+    })
+  );
 };
 
 const disconnect = async () => {
-  try {
-    await mongoose.disconnect();
-    Logger.info("✅ MongoDB disconnected");
-  } catch (err) {
-    Logger.error("❌ Error disconnecting MongoDB:", err);
-  }
+  await Promise.all(
+    Object.entries(connections).map(async ([name, conn]) => {
+      try {
+        await conn.close();
+        Logger.info(`MongoDB [${name}] disconnected`);
+      } catch (err) {
+        Logger.error(`MongoDB [${name}] disconnect error:`, err);
+      }
+    })
+  );
 };
 
 /*----------------------------------

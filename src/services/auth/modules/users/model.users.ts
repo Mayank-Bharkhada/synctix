@@ -10,6 +10,9 @@ import bcrypt from "bcrypt";
 // MONGOOSE
 import mongoose, { Schema, Types } from "mongoose";
 
+// CONNECTIONS
+import { connections } from "@/shared/constants/db.constant";
+
 // TYPES
 import { IUser } from "@/services/auth/types.auth";
 
@@ -59,6 +62,6 @@ userSchema.methods.comparePassword = async function (plain: string) {
 - MODEL
 ----------------------------------*/
 
-const UserModel = mongoose.model<IUser>("User", userSchema);
+const UserModel = connections["auth"].model<IUser>("User", userSchema);
 
 export default UserModel;

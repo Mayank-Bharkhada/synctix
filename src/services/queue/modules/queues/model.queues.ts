@@ -5,7 +5,10 @@
 ----------------------------------*/
 
 // MONGOOSE
-import { Schema, model } from "mongoose";
+import { Schema } from "mongoose";
+
+// CONNECTIONS
+import { connections } from "@/shared/constants/db.constant";
 
 // TYPES
 import { IQueue } from "./types.queues";
@@ -32,4 +35,4 @@ const QueueSchema = new Schema<IQueue>(
 - MODEL
 ----------------------------------*/
 
-export const QueueModel = model<IQueue>("Queue", QueueSchema);
+export const QueueModel = connections["queue"].model<IQueue>("Queue", QueueSchema);

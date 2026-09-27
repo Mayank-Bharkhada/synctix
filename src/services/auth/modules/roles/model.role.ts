@@ -7,6 +7,9 @@
 // MONGOOSE
 import mongoose from "mongoose";
 
+// CONNECTIONS
+import { connections } from "@/shared/constants/db.constant";
+
 // TYPES
 import { IRole } from "@/services/auth/types.auth";
 
@@ -31,6 +34,6 @@ const roleSchema = new mongoose.Schema<IRole>(
 - MODEL
 ----------------------------------*/
 
-const RoleModel = mongoose.model<IRole>("Role", roleSchema);
+const RoleModel = connections["auth"].model<IRole>("Role", roleSchema);
 
 export default RoleModel;

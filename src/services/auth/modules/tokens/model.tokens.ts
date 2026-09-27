@@ -5,7 +5,10 @@
 ----------------------------------*/
 
 // MONGOOSE
-import { Schema, model } from "mongoose";
+import { Schema } from "mongoose";
+
+// CONNECTIONS
+import { connections } from "@/shared/constants/db.constant";
 
 // TYPES
 import { IToken } from "./types.tokens";
@@ -27,4 +30,4 @@ const TokenSchema = new Schema<IToken>(
 - MODEL
 ----------------------------------*/
 
-export const TokenModel = model<IToken>("Token", TokenSchema);
+export const TokenModel = connections["auth"].model<IToken>("Token", TokenSchema);
