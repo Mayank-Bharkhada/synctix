@@ -5,17 +5,18 @@
 ----------------------------------*/
 
 // MONGOOSE
-import { Document, Types } from "mongoose";
-
-// TYPES
-import { IProvider } from "@/modules/providers/types.providers";
+import { HydratedDocument, Types } from "mongoose";
 
 /*----------------------------------
 - TYPES
 ----------------------------------*/
 
-export type IToken = Document<Types.ObjectId> & {
+export type IProvider = { _id: Types.ObjectId; [key: string]: unknown };
+
+export interface ITokenData {
   name: string;
-  providerDBId: Types.ObjectId | IProvider; // populated or raw ref
+  providerDBId: Types.ObjectId | IProvider;
   value: string;
-};
+}
+
+export type IToken = HydratedDocument<ITokenData>;

@@ -5,21 +5,24 @@
 ----------------------------------*/
 
 // MONGOOSE
-import { Document, Types } from "mongoose";
+import { HydratedDocument, Types } from "mongoose";
 
 // TYPES
-import { IJob } from "@/services/queue/modules/jobs/types.jobs";
+import { IJobData } from "@/services/queue/modules/jobs/types.jobs";
 import { QueueName } from "@/services/queue/shared/types/types";
 
 /*----------------------------------
 - TYPES
 ----------------------------------*/
 
-export type IQueue = Document<Types.ObjectId> & {
+// Plain data shape — no Document clash
+export interface IQueueData {
   _id?: Types.ObjectId;
   name: QueueName;
-  jobs: IJob[];            // populated job documents
-  cron: string;
-  data: Record<string, any>; // arbitrary queue-level metadata
+  jobs: Types.ObjectId[] | IJobData[];
+  data: Record<string, unknown>;
   status: "active" | "deactive";
-};
+}
+
+// Hydrated document type for mongoose operations
+export type IQueue = HydratedDocument<IQueueData>;

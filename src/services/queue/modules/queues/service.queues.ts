@@ -5,31 +5,33 @@
 ----------------------------------*/
 
 // MODEL
-import { QueueModel } from "@/modules/queues/model.queues";
+import { QueueModel } from "./model.queues";
 
 // TYPES
-import { IQueue } from "./types.queues";
+import { IQueueData } from "./types.queues";
 
 /*----------------------------------
 - SERVICE
 ----------------------------------*/
 
 export class QueueService {
-  async create(payload: Partial<IQueue>) {
+  async create(payload: Partial<IQueueData>): Promise<IQueueData> {
     const queue = new QueueModel(payload);
-    return queue.save();
+    await queue.save();
+    return queue.toObject();
   }
 
-  async update(id: string, payload: Partial<IQueue>) {
+  async update(id: string, payload: Partial<IQueueData>): Promise<IQueueData | null> {
     return QueueModel.findByIdAndUpdate(id, payload, { new: true }).lean();
   }
 
-  async delete(id: string) {
-    return QueueModel.findByIdAndDelete(id).lean();
+  async delete(id: string): Promise<boolean> {
+    const result = await QueueModel.findByIdAndDelete(id).lean();
+    return !!result;
   }
 
   // Returns active queues with their jobs populated
-  async getActive() {
+  async getActive(): Promise<IQueueData[]> {
     return QueueModel.find({ status: "active" }).populate("jobs").lean();
   }
 }

@@ -11,13 +11,13 @@ import mongoose from "mongoose";
 import { connections } from "@/shared/constants/db.constant";
 
 // TYPES
-import { IRole } from "@/services/auth/types.auth";
+import { IRoleData } from "@/services/auth/shared/types/types.auth";
 
 /*----------------------------------
 - SCHEMA
 ----------------------------------*/
 
-const roleSchema = new mongoose.Schema<IRole>(
+const roleSchema = new mongoose.Schema<IRoleData>(
   {
     type: {
       type: String,
@@ -34,6 +34,6 @@ const roleSchema = new mongoose.Schema<IRole>(
 - MODEL
 ----------------------------------*/
 
-const RoleModel = connections["auth"].model<IRole>("Role", roleSchema);
+const RoleModel = connections["auth"].model<IRoleData>("Role", roleSchema);
 
 export default RoleModel;

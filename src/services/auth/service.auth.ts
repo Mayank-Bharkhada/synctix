@@ -14,7 +14,7 @@ import { generateToken, verifyToken } from "@/services/auth/shared/utils/jwt.uti
 import UserService from "@/services/auth/modules/users/service.users";
 
 // TYPES
-import { IUser } from "./types.auth";
+import { IUserData } from "@/services/auth/shared/types/types.auth";
 
 /*----------------------------------
 - SERVICE
@@ -27,11 +27,10 @@ export default class AuthService {
     this.userService = new UserService();
   }
 
-  // Validate credentials and return user + signed JWT, or null if invalid
   async signIn(
     email: string,
     password: string
-  ): Promise<{ user: IUser; token: string } | null> {
+  ): Promise<{ user: IUserData; token: string } | null> {
     const user = await this.userService.findByEmailForAuth(email);
     if (!user) return null;
 

@@ -11,27 +11,26 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import envConfigs from "@/configs/env.config";
 
 // TYPES
-import { IUser } from "@/services/auth/types.auth";
+import { IUserData } from "@/services/auth/shared/types/types.auth";
 
 /*----------------------------------
 - TYPES
 ----------------------------------*/
 
 export interface AuthJwtPayload extends JwtPayload {
-  id: string;       // user ID
-  tenantId: string; // tenant ID
+  id: string;
+  tenantId: string;
 }
 
 /*----------------------------------
 - UTILS
 ----------------------------------*/
 
-// Sign a JWT containing user ID and role, expires in 24h
-export const generateToken = (user: IUser): string => {
+export const generateToken = (user: IUserData): string => {
   return jwt.sign(
     {
-      id: user._id.toString(),
-      role: user.role._id,
+      id: (user._id as { toString(): string }).toString(),
+      role: (user.role as { _id?: unknown })?._id ?? user.role,
     },
     envConfigs.auth.jwtSecretKey,
     { expiresIn: "24h" }

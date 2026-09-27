@@ -11,13 +11,13 @@ import { Schema } from "mongoose";
 import { connections } from "@/shared/constants/db.constant";
 
 // TYPES
-import { IQueue } from "./types.queues";
+import { IQueueData } from "./types.queues";
 
 /*----------------------------------
 - SCHEMA
 ----------------------------------*/
 
-const QueueSchema = new Schema<IQueue>(
+const QueueSchema = new Schema<IQueueData>(
   {
     name: { type: String, required: true, unique: true },
     jobs: [{ type: Schema.Types.ObjectId, ref: "Job", required: true }],
@@ -35,4 +35,4 @@ const QueueSchema = new Schema<IQueue>(
 - MODEL
 ----------------------------------*/
 
-export const QueueModel = connections["queue"].model<IQueue>("Queue", QueueSchema);
+export const QueueModel = connections["queue"].model<IQueueData>("Queue", QueueSchema);

@@ -11,13 +11,13 @@ import { Schema } from "mongoose";
 import { connections } from "@/shared/constants/db.constant";
 
 // TYPES
-import { IToken } from "./types.tokens";
+import { ITokenData } from "./types.tokens";
 
 /*----------------------------------
 - SCHEMA
 ----------------------------------*/
 
-const TokenSchema = new Schema<IToken>(
+const TokenSchema = new Schema<ITokenData>(
   {
     name: { type: String, required: true },
     providerDBId: { type: Schema.Types.ObjectId, ref: "Provider", required: true },
@@ -30,4 +30,4 @@ const TokenSchema = new Schema<IToken>(
 - MODEL
 ----------------------------------*/
 
-export const TokenModel = connections["auth"].model<IToken>("Token", TokenSchema);
+export const TokenModel = connections["auth"].model<ITokenData>("Token", TokenSchema);

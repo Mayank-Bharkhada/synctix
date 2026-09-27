@@ -8,13 +8,13 @@
 import { Request } from "express";
 
 // MONGOOSE
-import { Document, Types } from "mongoose";
+import { HydratedDocument, Types } from "mongoose";
 
 // ZOD
 import { z } from "zod";
 
 // SCHEMA
-import { signInSchema } from "./schema.auth";
+import { signInSchema } from "@/services/auth/schema.auth";
 
 /*----------------------------------
 - TYPES
@@ -23,22 +23,27 @@ import { signInSchema } from "./schema.auth";
 // User role levels
 export type RolesType = "owner" | "admin" | "user";
 
-export type IRole = Document<Types.ObjectId> & {
+// Plain data shapes — no Document clash
+export interface IRoleData {
   _id?: Types.ObjectId;
   type: RolesType;
   description: string;
-};
+}
 
-export type IUser = Document<Types.ObjectId> & {
+export interface IUserData {
   _id?: Types.ObjectId;
   email: string;
   password: string;
-  role: Types.ObjectId | IRole;
-};
+  role: Types.ObjectId | IRoleData;
+}
+
+// Hydrated document types for mongoose operations
+export type IRole = HydratedDocument<IRoleData>;
+export type IUser = HydratedDocument<IUserData>;
 
 // Extends Express Request to carry the authenticated user
 export type AuthenticatedRequest = Request & {
-  user?: IUser;
+  user?: IUserData;
 };
 
 // Inferred from signInSchema for consistent typing

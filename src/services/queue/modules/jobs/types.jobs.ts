@@ -5,13 +5,13 @@
 ----------------------------------*/
 
 // MONGOOSE
-import { Document, Types } from "mongoose";
+import { HydratedDocument, Types } from "mongoose";
 
 // BULLMQ
 import { JobsOptions } from "bullmq";
 
 // TYPES
-import { IQueue } from "@/services/queue/modules/queues/types.queues";
+import { IQueueData } from "@/services/queue/modules/queues/types.queues";
 import { JobName } from "@/services/queue/shared/types/types";
 
 /*----------------------------------
@@ -21,19 +21,23 @@ import { JobName } from "@/services/queue/shared/types/types";
 // How often a job runs and over what evaluation window
 export type IFrequencyConfig = {
   name: string;
-  runEvery: number;        // seconds between runs
-  evaluationPeriod: number; // seconds to look back when choosing frequency
+  runEvery: number;
+  evaluationPeriod: number;
 };
 
 export type IJobConfigs = {
   frequencies: IFrequencyConfig[];
 };
 
-export type IJob = Document<Types.ObjectId> & {
+// Plain data shape — no Document clash
+export interface IJobData {
   _id?: Types.ObjectId;
   name: JobName;
-  queue: IQueue;
-  options: JobsOptions; // BullMQ job options (delay, retries, etc.)
+  queue: Types.ObjectId | IQueueData;
+  options: JobsOptions;
   configs: IJobConfigs;
   status: "active" | "deactive";
-};
+}
+
+// Hydrated document type for mongoose operations
+export type IJob = HydratedDocument<IJobData>;

@@ -11,7 +11,7 @@ import { Schema } from "mongoose";
 import { connections } from "@/shared/constants/db.constant";
 
 // TYPES
-import { IJob } from "./types.jobs";
+import { IJobData } from "./types.jobs";
 
 /*----------------------------------
 - SCHEMA
@@ -34,7 +34,7 @@ const ConfigSchema = new Schema(
   { _id: false }
 );
 
-const JobSchema = new Schema<IJob>(
+const JobSchema = new Schema<IJobData>(
   {
     name: { type: String, unique: true, required: true },
     queue: { type: Schema.Types.ObjectId, ref: "Queue", required: true, index: true },
@@ -53,4 +53,4 @@ const JobSchema = new Schema<IJob>(
 - MODEL
 ----------------------------------*/
 
-export const JobModel = connections["queue"].model<IJob>("Job", JobSchema);
+export const JobModel = connections["queue"].model<IJobData>("Job", JobSchema);

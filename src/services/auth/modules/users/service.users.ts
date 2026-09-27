@@ -8,38 +8,33 @@
 import UserModel from "./model.users";
 
 // TYPES
-import { IUser } from "@/services/auth/types.auth";
+import { IUserData } from "@/services/auth/shared/types/types.auth";
 
 /*----------------------------------
 - SERVICE
 ----------------------------------*/
 
 export default class UserService {
-  // Create and persist a new user
-  async create(data: Partial<IUser>): Promise<IUser> {
+  async create(data: Partial<IUserData>): Promise<IUserData> {
     const user = new UserModel(data);
     await user.save();
-    return user;
+    return user.toObject();
   }
 
-  async findById(id: string): Promise<IUser | null> {
+  async findById(id: string): Promise<IUserData | null> {
     return UserModel.findById(id).populate("role").lean();
   }
 
-  async findByEmail(email: string): Promise<IUser | null> {
+  async findByEmail(email: string): Promise<IUserData | null> {
     return UserModel.findOne({ email }).populate("role").lean();
   }
 
   // Includes password field — use only for auth flows
-  async findByEmailForAuth(email: string) {
+  async findByEmailForAuth(email: string): Promise<IUserData | null> {
     return UserModel.findOne({ email }).select("+password").populate("role").lean();
   }
 
-  async findAllByTenant(tenantId: string): Promise<IUser[]> {
-    return UserModel.find({ tenant: tenantId }).populate("role").lean();
-  }
-
-  async update(id: string, data: Partial<IUser>): Promise<IUser | null> {
+  async update(id: string, data: Partial<IUserData>): Promise<IUserData | null> {
     return UserModel.findByIdAndUpdate(id, data, { new: true }).populate("role").lean();
   }
 

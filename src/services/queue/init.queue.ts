@@ -11,8 +11,11 @@ import { QueueService } from "@/services/queue/modules/queues/service.queues";
 import { Logger } from "@/shared/utils/logger.util";
 
 // QUEUE
-import QueueRegistry from "./registry.queue";
+import QueueRegistry from "./shared/base/registry.queue";
 import BaseQueue from "./shared/base/base.queue";
+
+// TYPES
+import { IJobData } from "@/services/queue/modules/jobs/types.jobs";
 
 /*----------------------------------
 - INIT
@@ -31,7 +34,7 @@ const initQueue = async (): Promise<BaseQueue[]> => {
       Logger.info(`Processing Init For Active Queue: ${queue.name}`);
       queueRegistry.addQueue(queue.name);
 
-      for (const job of queue.jobs) {
+      for (const job of queue.jobs as IJobData[]) {
         Logger.info(`Processing Init For Active Job: ${job.name}`);
         queueRegistry.addJob({
           queueName: queue.name,

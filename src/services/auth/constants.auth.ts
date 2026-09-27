@@ -5,7 +5,7 @@
 ----------------------------------*/
 
 // TYPES
-import { RolesType } from "./types.auth";
+import { RolesType } from "@/services/auth/shared/types/types.auth";
 
 /*----------------------------------
 - CONSTANTS

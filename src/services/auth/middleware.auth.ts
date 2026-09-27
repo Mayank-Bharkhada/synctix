@@ -7,6 +7,9 @@
 // EXPRESS
 import { NextFunction, Response } from "express";
 
+// MONGOOSE
+import { Types } from "mongoose";
+
 // JSONWEBTOKEN
 import { JwtPayload } from "jsonwebtoken";
 
@@ -16,10 +19,10 @@ import { authRoleHierarchy } from "@/services/auth/constants.auth";
 // TYPES
 import {
   AuthenticatedRequest,
-  IRole,
-  IUser,
+  IRoleData,
+  IUserData,
   RolesType,
-} from "@/services/auth/types.auth";
+} from "@/services/auth/shared/types/types.auth";
 
 // SERVICES
 import RoleService from "@/services/auth/modules/roles/service.roles";
@@ -61,7 +64,10 @@ export const authMiddleware = (roleToValidate: RolesType) => {
         return ResponseHandler.forbidden(res, "UserModel does not exist.");
       }
 
-      const userRole = await roleServices.findById(user.role._id);
+      const roleId = typeof user.role === "object" && "_id" in user.role
+        ? (user.role as IRoleData)._id
+        : user.role;
+      const userRole = await roleServices.findById(roleId as Types.ObjectId);
       if (!userRole) {
         return ResponseHandler.forbidden(res, "Invalid user role.");
       }

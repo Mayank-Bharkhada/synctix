@@ -5,7 +5,7 @@
 ----------------------------------*/
 
 // SERVICE
-import { QueueService } from "../../services/queue/modules/queues/service.queues";
+import { QueueService } from "./service.queues";
 
 /*----------------------------------
 - CONTROLLER
